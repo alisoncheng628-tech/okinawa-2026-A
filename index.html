@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>沖繩自駕助手 2026</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .custom-scrollbar::-webkit-scrollbar { display: none; }
+        .tab-active { color: #2563eb; border-top: 2px solid #2563eb; }
+        .card-blur { backdrop-filter: blur(10px); background: rgba(255, 255, 255, 0.9); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+
+<div id="app" class="max-w-md mx-auto min-h-screen flex flex-col shadow-2xl bg-white relative">
+    
+    <header class="bg-blue-600 p-6 rounded-b-[2.5rem] text-white shadow-lg sticky top-0 z-50">
+        <div class="flex justify-between items-center mb-2">
+            <h1 class="text-2xl font-black tracking-tight">沖繩 2026</h1>
+            <span class="bg-blue-400/30 px-3 py-1 rounded-full text-xs font-bold">6 人自駕</span>
+        </div>
+        <p class="opacity-80 text-sm">3月2日 - 3月7日 · 深度探索</p>
+    </header>
+
+    <main class="flex-grow p-4 pb-24">
+        
+        <section v-if="activeTab === 'schedule'" class="space-y-6">
+            <div class="flex gap-3 overflow-x-auto custom-scrollbar py-2">
+                <button v-for="n in 6" :key="n" 
+                    @click="currentDay = n"
+                    :class="currentDay === n ? 'bg-blue-600 text-white' : 'bg-white text-blue-600 border border-blue-100'"
+                    class="px-5 py-2 rounded-2xl text-sm font-bold flex-shrink-0 transition-all shadow-sm">
+                    Day {{n}}
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <div v-for="(item, idx) in days[currentDay-1]" :key="idx" 
+                    class="bg-white border border-slate-100 p-4 rounded-3xl shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+                    <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-blue-500"></div>
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="bg-blue-50 text-blue-600 text-[10px] font-bold px-2 py-0.5 rounded-full">{{item.time}}</span>
+                        <span v-if="item.tag" class="bg-slate-100 text-slate-500 text-[10px] px-2 py-0.5 rounded-full">{{item.tag}}</span>
+                    </div>
+                    <h3 class="font-bold text-lg text-slate-800">{{item.title}}</h3>
+                    <p class="text-sm text-slate-500 mt-1 leading-relaxed">{{item.desc}}</p>
+                    <div v-if="item.tips" class="mt-3 bg-amber-50 text-amber-700 text-xs p-3 rounded-2xl flex gap-2 italic">
+                        <i class="fas fa-lightbulb mt-0.5"></i>
+                        <span>{{item.tips}}</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section v-if="activeTab === 'map'" class="space-y-4">
+            <div class="rounded-3xl overflow-hidden border border-slate-200 shadow-inner bg-slate-100 aspect-video flex items-center justify-center relative">
+                 <i class="fas fa-map-marked-alt text-4xl text-slate-300"></i>
+                 <div class="absolute inset-0 bg-blue-600/10 flex flex-col items-center justify-center p-6 text-center">
+                    <p class="text-blue-800 font-bold mb-2">Google 地圖快速跳轉</p>
+                    <p class="text-xs text-blue-600">點擊下方景點即可開啟手機地圖導航</p>
+                 </div>
+            </div>
+            <div class="grid grid-cols-1 gap-3">
+                <a v-for="loc in locations" :href="'https://www.google.com/maps/search/' + loc.name" target="_blank"
+                   class="flex items-center justify-between p-4 bg-white rounded-2xl border border-slate-100 shadow-sm active:scale-95 transition-transform">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center text-blue-600">
+                            <i :class="loc.icon"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold text-sm">{{loc.name}}</p>
+                            <p class="text-[10px] text-slate-400">{{loc.area}}</p>
+                        </div>
+                    </div>
+                    <i class="fas fa-external-link-alt text-slate-300 text-sm"></i>
+                </a>
+            </div>
+        </section>
+
+        <section v-if="activeTab === 'parking'" class="space-y-4">
+            <div class="bg-blue-900 text-white p-5 rounded-3xl shadow-lg relative overflow-hidden">
+                <i class="fas fa-car absolute -right-4 -bottom-4 text-7xl opacity-10"></i>
+                <h3 class="font-bold text-lg mb-2">🚗 6 人座停車指南</h3>
+                <p class="text-xs text-blue-200 leading-relaxed">沖繩那霸市區街道較窄，請優先尋找「Times」或「三井」等平面停車場，避免進入限高 1.55m 的機械車位。</p>
+            </div>
+            <div class="space-y-3">
+                <div v-for="p in parkings" class="p-4 bg-white rounded-2xl border border-slate-100 flex justify-between items-center shadow-sm">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center text-green-600 text-xs font-bold">P</div>
+                        <div>
+                            <p class="font-bold text-sm">{{p.name}}</p>
+                            <p class="text-[10px] text-slate-400">{{p.note}}</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-black text-blue-600 bg-blue-50 px-3 py-1 rounded-lg">{{p.price}}</span>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white/80 backdrop-blur-lg border-t border-slate-100 flex justify-around items-center h-20 pb-4 z-50">
+        <button @click="activeTab = 'schedule'" :class="activeTab === 'schedule' ? 'text-blue-600' : 'text-slate-400'" class="flex flex-col items-center gap-1 transition-colors">
+            <i class="fas fa-calendar-day text-xl"></i>
+            <span class="text-[10px] font-bold">行程表</span>
+        </button>
+        <button @click="activeTab = 'map'" :class="activeTab === 'map' ? 'text-blue-600' : 'text-slate-400'" class="flex flex-col items-center gap-1 transition-colors">
+            <i class="fas fa-map-marker-alt text-xl"></i>
+            <span class="text-[10px] font-bold">地圖</span>
+        </button>
+        <button @click="activeTab = 'parking'" :class="activeTab === 'parking' ? 'text-blue-600' : 'text-slate-400'" class="flex flex-col items-center gap-1 transition-colors">
+            <i class="fas fa-parking text-xl"></i>
+            <span class="text-[10px] font-bold">停車資訊</span>
+        </button>
+    </nav>
+</div>
+
+<script>
+    const { createApp, ref } = Vue;
+    createApp({
+        setup() {
+            const activeTab = ref('schedule');
+            const currentDay = ref(1);
+
+            const days = [
+                // Day 1
+                [
+                    { time: '15:00', title: '那霸機場取車', desc: '搭乘租車公司接駁車前往營業所。', tag: '交通' },
+                    { time: '17:00', title: '泊港魚市場', desc: '比起第一牧志，這裡更少觀光客，適合採買生魚片海膽。', tips: '停車免費', tag: '美食' },
+                    { time: '19:00', title: '琉球居酒屋 AIGU', desc: '位於國際通巷弄，體驗三線琴現場演奏。', tips: '必點：阿古豬煎餃、苦瓜炒蛋', tag: '美食' }
+                ],
+                // Day 2
+                [
+                    { time: '10:00', title: '玉泉洞 (文化王國)', desc: '東南亞最大鐘乳石洞，觀看精彩大鼓秀。', tips: '停留約 2.5 小時', tag: '景點' },
+                    { time: '12:30', title: '屋宜家 (午餐)', desc: '國家指定文化財改裝的蕎麥麵店，氣氛絕佳。', tips: '必點豆乳蕎麥麵', tag: '美食' },
+                    { time: '16:30', title: '瀨長島 Umikaji', desc: '純白建築與絕美夕陽。', tips: '若沒預約幸福鬆餅，改喝氾濫漢堡', tag: '網美景點' }
+                ],
+                // Day 3
+                [
+                    { time: '10:00', title: 'JUNGLIA (新開幕)', desc: '2025年全新開幕的叢林冒險樂園。', tips: '需提早在官網預約門票', tag: '冒險' },
+                    { time: '15:30', title: '美國村', desc: '文創小店與古著，全沖繩最好逛。', tips: '適合傍晚拍攝摩天輪與海景', tag: '購物' },
+                    { time: '18:30', title: '北谷居酒屋', desc: '體驗日式串燒，遠離排隊人潮。', tag: '美食' }
+                ],
+                // Day 4
+                [
+                    { time: '09:30', title: '美麗海水族館', desc: '觀看黑潮之海餵食秀，沖繩指標景點。', tips: '建議停 P7 停車場最靠近入口', tag: '景點' },
+                    { time: '14:00', title: '備瀨福木林道', desc: '租協力車步行皆可，感受百年林道的療癒。', tag: '自然' },
+                    { time: '16:00', title: '古宇利大橋 & 心形岩', desc: '跨海大橋全景與心形岩拍摄。', tag: '景點' }
+                ],
+                // Day 5
+                [
+                    { time: '10:00', title: '萬座毛', desc: '象鼻岩奇景，感受太平洋海浪衝擊。', tag: '景點' },
+                    { time: '12:00', title: '永旺夢樂城來客夢', desc: '沖繩最大購物中心，一站式購齊藥妝電器。', tips: '美食街不需排隊', tag: '購物' },
+                    { time: '19:00', title: '琉球的牛', desc: '頂級和牛，需提早一個月預約。', tag: '奢華美食' }
+                ],
+                // Day 6
+                [
+                    { time: '09:30', title: '波上宮', desc: '懸崖上的神社，買御守祈求平安。', tips: '停車費約 ¥500/小時', tag: '文化' },
+                    { time: '11:00', title: '國際通伴手禮', desc: '紅芋塔、辣味蝦餅最後補貨。', tag: '購物' },
+                    { time: '14:00', title: '機場還車', desc: '還車後前往機場 4F 吃琉球村最後回味。', tag: '交通' }
+                ]
+            ];
+
+            const locations = [
+                { name: '美麗海水族館', area: '北部', icon: 'fas fa-fish' },
+                { name: 'JUNGLIA Okinawa', area: '北部', icon: 'fas fa-tree' },
+                { name: '萬座毛', area: '中部', icon: 'fas fa-mountain' },
+                { name: '美國村 American Village', area: '中部', icon: 'fas fa-store' },
+                { name: '玉泉洞', area: '南部', icon: 'fas fa-gem' },
+                { name: '瀨長島', area: '南部', icon: 'fas fa-umbrella-beach' }
+            ];
+
+            const parkings = [
+                { name: '美麗海水族館 P7', note: '離入口最近', price: '免費' },
+                { name: '泊港魚市場', note: '平面大型停車場', price: '免費' },
+                { name: '永旺夢樂城', note: '位置極多', price: '免費' },
+                { name: '波上宮旁停車場', note: '投幣式', price: '¥500/hr' }
+            ];
+
+            return { activeTab, currentDay, days, locations, parkings };
+        }
+    }).mount('#app');
+</script>
+
+</body>
+</html>
